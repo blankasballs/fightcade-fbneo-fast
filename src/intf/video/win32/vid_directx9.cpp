@@ -1109,7 +1109,7 @@ static int dx9Render()
 		}
 
 		if (kNetLua) {
-			FBA_LuaGui(pd, nVidImageWidth, nVidImageHeight, nVidImageBPP, p);
+			FBA_LuaGui((unsigned char*)lr.pBits, nVidImageWidth, nVidImageHeight, nVidImageBPP, p);
 		}
 
 		pSurface->UnlockRect();
@@ -1703,7 +1703,7 @@ static int dx9AltSetHardFX(int nHardFX)
 		pVidEffect = NULL;
 	}
 	
-	if (nDX9HardFX == 0)
+	if (nDX9HardFX <= 0 || nDX9HardFX > (int)(sizeof(HardFXFilenames) / sizeof(HardFXFilenames[0])))
 	{
 		return 0;
 	}

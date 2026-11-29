@@ -199,6 +199,9 @@ float CFont::AdjustForKerningPairs(int first, int second)
 
 float CFont::GetTextWidth(const wchar_t *text, int count, float spacing)
 {
+	if( !IsOk() || !text )
+		return 0.f;
+
 	if( count <= 0 )
 		count = GetTextLength(text);
 
@@ -274,11 +277,22 @@ int CFont::FindTextChar(const wchar_t *text, int start, int length, int ch)
 
 void CFont::InternalWrite(float x, float y, float z, DWORD color, const wchar_t *text, int count, float spacing)
 {
+	if( !IsOk() || !render || !text || pages.empty() || scaleW <= 0 || scaleH <= 0 )
+		return;
+
 	for( int n = 0; n < count; )
 	{
 		int charId = GetTextChar(text, n, &n);
 		SCharDescr *ch = GetChar(charId);
 		if( ch == 0 ) ch = &defChar;
+
+		if( ch->page < 0 || (size_t)ch->page >= pages.size() || pages[ch->page] == 0 )
+		{
+			x += scaleX * float(ch->xAdv);
+			if( charId != ' ' )
+				x += spacing;
+			continue;
+		}
 
 		// Map the center of the texel to the corners
 		// in order to get pixel perfect mapping
@@ -318,6 +332,9 @@ void CFont::InternalWrite(float x, float y, float z, DWORD color, const wchar_t 
 
 void CFont::Write(float x, float y, float z, DWORD color, const wchar_t *text, int count, unsigned int mode, float spacing)
 {
+	if( !IsOk() || !render || !text || pages.empty() )
+		return;
+
 	if( count <= 0 )
 		count = GetTextLength(text);
 
@@ -337,6 +354,9 @@ void CFont::Write(float x, float y, float z, DWORD color, const wchar_t *text, i
 
 void CFont::WriteML(float x, float y, float z, DWORD color, const wchar_t *text, int count, unsigned int mode, float spacing)
 {
+	if( !IsOk() || !render || !text || pages.empty() )
+		return;
+
 	if( count <= 0 )
 		count = GetTextLength(text);
 
@@ -378,6 +398,9 @@ void CFont::WriteML(float x, float y, float z, DWORD color, const wchar_t *text,
 
 void CFont::WriteBox(float x, float y, float z, DWORD color, float width, const wchar_t *text, int count, unsigned int mode)
 {
+	if( !IsOk() || !render || !text || pages.empty() )
+		return;
+
 	if( count <= 0 )
 		count = GetTextLength(text);
 

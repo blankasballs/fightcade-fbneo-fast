@@ -51,6 +51,7 @@ int VidEffect::Load(const char *_filename)
 // ----------------------------------------------------------------------------
 void VidEffect::Begin()
 {
+  if (!mEffect) return;
   mEffect->Begin(NULL, NULL);
   mEffect->BeginPass(0);
 }
@@ -60,6 +61,7 @@ void VidEffect::Begin()
 // ----------------------------------------------------------------------------
 void VidEffect::End()
 {
+  if (!mEffect) return;
   mEffect->EndPass();
   mEffect->End();
 }
@@ -69,6 +71,7 @@ void VidEffect::End()
 // ----------------------------------------------------------------------------
 void VidEffect::SetParamFloat2(const char *_name, float _x, float _y)
 {
+  if (!mEffect) return;
   float array[] = {_x, _y};
   mEffect->SetFloatArray(_name, array, 2);
 }
@@ -78,6 +81,7 @@ void VidEffect::SetParamFloat2(const char *_name, float _x, float _y)
 // ----------------------------------------------------------------------------
 void VidEffect::SetParamFloat4(const char *_name, float _x, float _y, float _z, float _w)
 {
+  if (!mEffect) return;
   float array[] = {_x, _y, _z, _w};
   mEffect->SetFloatArray(_name, array, 4);
 }

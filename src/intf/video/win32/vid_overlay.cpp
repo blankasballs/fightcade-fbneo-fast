@@ -143,6 +143,9 @@ static bool CopyFileContents(const char *src, const char *dst)
 //------------------------------------------------------------------------------------------------------------------------------
 static void fontWrite(const wchar_t *text, float x, float y, unsigned int color, float alpha, float scale, unsigned int mode)
 {
+	if (!font.IsOk() || !text) {
+		return;
+	}
 	unsigned int a = (unsigned int)(alpha*255.f) << 24;
 	font.SetScale(FS(scale) * frame_ratio * FNT_SCALE, FS(scale) * FNT_SCALE);
 	font.Write(FPX(x), FPY(y), 0, (color & 0x00FFFFFF) | a, text, 0, mode, FONT_SPACING);
@@ -150,6 +153,9 @@ static void fontWrite(const wchar_t *text, float x, float y, unsigned int color,
 
 static float fontGetTextWidth(const wchar_t *text, float scale)
 {
+	if (!font.IsOk() || !text) {
+		return 0.f;
+	}
 	font.SetScale(FS(scale) * frame_ratio * FNT_SCALE, FS(scale) * FNT_SCALE);
 	return font.GetTextWidth(text, 0, FONT_SPACING) / (float)(frame_dest.right - frame_dest.left);
 }
