@@ -101,6 +101,13 @@ jobs:
           Copy-Item -LiteralPath $builtExe -Destination "dist\fcadefbneo_fast.exe" -Force
           Copy-Item -LiteralPath "src\license.txt" -Destination "dist\license.txt" -Force
 
+          $builtPdb = "build\fcadefbneo.pdb"
+          if (-not (Test-Path -LiteralPath $builtPdb)) {
+            throw "Expected standalone PDB symbols not found at $builtPdb"
+          }
+          Copy-Item -LiteralPath $builtPdb -Destination "dist\fcadefbneo_fast.pdb" -Force
+          Get-Item "dist\fcadefbneo_fast.pdb" | Format-Table Name, Length
+
           $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "dist\fcadefbneo_fast.exe").Hash.ToLower()
           $licHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "dist\license.txt").Hash.ToLower()
           @(
@@ -118,6 +125,13 @@ jobs:
             dist/license.txt
             dist/SHA256SUMS.txt
 
+      - name: Upload Separate PDB Debug Symbols Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcadefbneo_fast-pdb-win32
+          path: |
+            dist/fcadefbneo_fast.pdb
+
       - name: Publish GitHub Release (Tags Only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -129,7 +143,9 @@ jobs:
             - Includes verbatim FBNeo `license.txt` (non-commercial license).
             - Contains **zero ROM images** and **zero donation links**.
             - Verify integrity against `SHA256SUMS.txt` before use.
+            - Standalone `fcadefbneo_fast.pdb` debug symbols are attached separately for offline crash RVA symbolication (not bundled into installers).
           files: |
             dist/fcadefbneo_fast.exe
             dist/license.txt
             dist/SHA256SUMS.txt
+            dist/fcadefbneo_fast.pdb
